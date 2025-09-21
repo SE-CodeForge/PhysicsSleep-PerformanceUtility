@@ -7,6 +7,7 @@ using System.Threading;
 using System.Windows.Controls;
 using HarmonyLib;
 using Sandbox.Game;
+using Sandbox.ModAPI;
 using Shared.Config;
 using Shared.Logging;
 using Shared.Patches;
@@ -22,18 +23,19 @@ using VRage.Utils;
 namespace TorchPlugin
 {
     // ReSharper disable once ClassNeverInstantiated.Global
-    public class Plugin : TorchPluginBase, IWpfPlugin, ICommonPlugin
+    public class PhysicsSleepTorch : TorchPluginBase, IWpfPlugin, ICommonPlugin
     {
-        public const string PluginName = "PluginTemplate";
-        public static Plugin Instance { get; private set; }
+        public const string PluginName = "PhysicsPerformanceUtility";
+        public static PhysicsSleepTorch Instance { get; private set; }
 
         public long Tick { get; private set; }
+        public int frameCounter = 0;
 
         public IPluginLogger Log => Logger;
         private static readonly IPluginLogger Logger = new PluginLogger(PluginName);
 
-        public IPluginConfig Config => config?.Data;
-        private PersistentConfig<PluginConfig> config;
+        public IPluginConfig Config => config;
+        private Config config;
         private static readonly string ConfigFileName = $"{PluginName}.cfg";
 
         // ReSharper disable once UnusedMember.Global
@@ -60,7 +62,7 @@ namespace TorchPlugin
 
             Instance = this;
 
-            Log.Info("Init");
+            Log.Info("SleepMgr Torch initialized.");
 
             var configPath = Path.Combine(StoragePath, ConfigFileName);
             config = PersistentConfig<PluginConfig>.Load(Log, configPath);
@@ -79,6 +81,7 @@ namespace TorchPlugin
 
             sessionManager = torch.Managers.GetManager<TorchSessionManager>();
             sessionManager.SessionStateChanged += SessionStateChanged;
+            MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(0, OnBeforeDamage);
 
             initialized = true;
         }

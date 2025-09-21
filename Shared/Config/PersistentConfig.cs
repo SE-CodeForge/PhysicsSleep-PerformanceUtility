@@ -50,7 +50,7 @@ namespace Shared.Config
 
         private void OnPropertyChanged(object sender, PropertyChangedEventArgs e) => SaveLater();
 
-        public static PersistentConfig<T> Load(IPluginLogger log, string path)
+        public static Config Load(IPluginLogger log, string path)
         {
             try
             {

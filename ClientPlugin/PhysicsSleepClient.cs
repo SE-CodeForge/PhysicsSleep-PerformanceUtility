@@ -1,34 +1,40 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using ClientPlugin.Settings;
 using ClientPlugin.Settings.Layouts;
 using HarmonyLib;
 using Sandbox.Graphics.GUI;
+using Sandbox.ModAPI;
 using Shared.Config;
 using Shared.Logging;
 using Shared.Patches;
+using Shared.PhysicsSleepManager.Core;
 using Shared.Plugin;
 using VRage.FileSystem;
 using VRage.Game;
+using VRage.Game.ModAPI;
+using VRage.ModAPI;
 using VRage.Plugins;
 
 namespace ClientPlugin
 {
     // ReSharper disable once UnusedType.Global
-    public class Plugin : IPlugin, ICommonPlugin
+    public class PhysicsSleepClient : IPlugin, ICommonPlugin
     {
-        public const string Name = "PluginTemplate";
-        public static Plugin Instance { get; private set; }
+        public const string Name = "PhysicsPerformanceUtility";
+        public static PhysicsSleepClient Instance { get; private set; }
         private SettingsGenerator settingsGenerator;
         public long Tick { get; private set; }
         private static bool failed;
+        public int FrameCounter = 0;
 
         public IPluginLogger Log => Logger;
         private static readonly IPluginLogger Logger = new PluginLogger(Name);
 
-        public IPluginConfig Config => config?.Data;
-        private PersistentConfig<PluginConfig> config;
+        public IPluginConfig Config => config;
+        private Shared.Config.Config config;
         private static readonly string ConfigFileName = $"{Name}.cfg";
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -43,9 +49,11 @@ namespace ClientPlugin
             Instance.settingsGenerator = new SettingsGenerator();
 
             Log.Info("Loading");
+            
+            MyAPIGateway.Utilities.ShowNotification("[physics performance utility] Loading...", 2000, MyFontEnum.Green);;
 
             var configPath = Path.Combine(MyFileSystem.UserDataPath, ConfigFileName);
-            config = PersistentConfig<PluginConfig>.Load(Log, configPath);
+            config = PersistentConfig<Shared.Config.Config>.Load(Log, configPath);
 
             var gameVersion = MyFinalBuildConstants.APP_VERSION_STRING.ToString();
             Common.SetPlugin(this, gameVersion, MyFileSystem.UserDataPath);
@@ -55,6 +63,8 @@ namespace ClientPlugin
                 failed = true;
                 return;
             }
+            
+            MyAPIGateway.Utilities.ShowNotification("[physics performance utility] Initialized", 2000, MyFontEnum.Green);
 
             Log.Debug("Successfully loaded");
         }
@@ -76,6 +86,28 @@ namespace ClientPlugin
 
         public void Update()
         {
+            if (MyAPIGateway.Session?.Player?.Character == null) return;
+            FrameCounter++;
+            if (FrameCounter % 120 != 0) return; // Update every 120 frames (~2 seconds at 60 FPS)
+            
+            var entities = new List<IMyEntity>();
+            MyAPIGateway.Entities.GetEntities(new HashSet<IMyEntity>(entities), e => e is IMyCubeGrid);
+
+            foreach (var entity in entities)
+            {
+                var grid = entity as IMyCubeGrid;
+                if (grid?.Physics == null || grid.IsStatic) continue;
+                if (GridHelper.IsPlayerControlled(grid, MyAPIGateway.Session.Player.Character)) continue;
+
+                if (GridHelper.IsIdle(grid, config))
+                {
+                    grid.Physics.Enabled = false;
+                    if(config.EnableNotifications)
+                        MyAPIGateway.Utilities.ShowNotification($"[physics performance utility] {grid.DisplayName} put to sleep", 2000, MyFontEnum.White);
+                }
+               
+            }
+            
             if (failed)
                 return;
 

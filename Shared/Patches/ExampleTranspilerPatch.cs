@@ -9,7 +9,7 @@ using System.Reflection.Emit;
 using HarmonyLib;
 using Sandbox.Engine.Physics;
 using Shared.Config;
-using Shared.Plugin;
+using Shared.PhysicsSleepClient;
 using Shared.Tools;
 
 namespace Shared.Patches

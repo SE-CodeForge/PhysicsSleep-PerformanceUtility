@@ -15,7 +15,7 @@ namespace DedicatedPlugin
     // ReSharper disable once UnusedType.Global
     public class Plugin : IPlugin, ICommonPlugin
     {
-        public const string Name = "PluginTemplate";
+        public const string Name = "PhysicsPerformanceUtility";
         public static Plugin Instance { get; private set; }
 
         public long Tick { get; private set; }
@@ -24,8 +24,8 @@ namespace DedicatedPlugin
         public IPluginLogger Log => Logger;
         private static readonly IPluginLogger Logger = new PluginLogger(Name);
 
-        public IPluginConfig Config => config?.Data;
-        private PersistentConfig<PluginConfig> config;
+        public IPluginConfig Config => config;
+        private Config config;
         private static readonly string ConfigFileName = $"{Name}.cfg";
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -41,7 +41,7 @@ namespace DedicatedPlugin
             Log.Info("Loading");
 
             var configPath = Path.Combine(MyFileSystem.UserDataPath, ConfigFileName);
-            config = PersistentConfig<PluginConfig>.Load(Log, configPath);
+            config = PersistentConfig<Config>.Load(Log, configPath);
 
             var gameVersion = MyFinalBuildConstants.APP_VERSION_STRING.ToString();
             Common.SetPlugin(this, gameVersion, MyFileSystem.UserDataPath);

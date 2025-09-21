@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using Sandbox.Game.Multiplayer;
 using Shared.Config;
-using Shared.Plugin;
+using Shared.PhysicsSleepClient;
 
 namespace Shared.Patches
 {
@@ -23,7 +23,7 @@ namespace Shared.Patches
             if (!Config.Enabled || !true /*Config.FixBlockLimit*/)
                 return true;
 
-            return Common.Plugin.Tick % 180 == 0;
+            return Common.PhysicsSleepClient.Tick % 180 == 0;
         }
     }
 }

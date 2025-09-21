@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <PluginManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <Name>PluginTemplate</Name>
-  <Guid>c889318f-9835-4814-b26e-979242caeb0c</Guid>
-  <Repository>PluginTemplate</Repository>
+  <Name>PhysicsPerformanceUtility</Name>
+  <Guid>c1f5c635-e231-4a15-92cf-826ddf86b026</Guid>
+  <Repository>PhysicsPerformanceUtility</Repository>
   <Version>v1.0.0</Version>
 </PluginManifest>

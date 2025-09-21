@@ -8,7 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using Sandbox.Game.Multiplayer;
 using Shared.Config;
-using Shared.Plugin;
+using Shared.PhysicsSleepClient;
 using Shared.Tools;
 using SpaceEngineers.Game.EntityComponents.Blocks;
 

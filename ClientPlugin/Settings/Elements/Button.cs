@@ -1,7 +1,7 @@
-﻿using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Sandbox.Graphics.GUI;
 using VRage.Utils;
 
 namespace ClientPlugin.Settings.Elements
@@ -21,15 +21,15 @@ namespace ClientPlugin.Settings.Elements
         {
             var label = Tools.GetLabelOrDefault(name, Label);
             var button = new MyGuiControlButton(text: new StringBuilder(label), toolTip: Description);
-            button.ButtonClicked += (_)=>((Action)propertyGetter())();
+            button.ButtonClicked += _=>((Action)propertyGetter())();
 
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: ""), fixedWidth: Control.LabelMinWidth),
                 new Control(button, originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_TOP),
             };
         }
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(Delegate)
         };

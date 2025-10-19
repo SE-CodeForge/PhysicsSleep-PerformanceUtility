@@ -1,7 +1,7 @@
-﻿using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Sandbox.Graphics.GUI;
 
 namespace ClientPlugin.Settings.Elements
 {
@@ -33,23 +33,23 @@ namespace ClientPlugin.Settings.Elements
 
         public List<Control> GetControls(string name, Func<object> propertyGetter, Action<object> propertySetter)
         {
-            object selectedEnum = propertyGetter();
-            Type choiceEnum = selectedEnum.GetType();
+            var selectedEnum = propertyGetter();
+            var choiceEnum = selectedEnum.GetType();
 
             var dropdown = new MyGuiControlCombobox(toolTip: Description);
-            string[] elements = Enum.GetNames(choiceEnum);
+            var elements = Enum.GetNames(choiceEnum);
 
-            for (int i = 0; i < elements.Length; i++)
+            for (var i = 0; i < elements.Length; i++)
             {
                 dropdown.AddItem(i, UnCamelCase(elements[i]));
             }
 
             void OnItemSelect()
             {
-                long key = dropdown.GetSelectedKey();
-                string value = elements[key];
+                var key = dropdown.GetSelectedKey();
+                var value = elements[key];
 
-                object enumValue = Enum.Parse(choiceEnum, value);
+                var enumValue = Enum.Parse(choiceEnum, value);
                 propertySetter(enumValue);
             }
 
@@ -57,13 +57,13 @@ namespace ClientPlugin.Settings.Elements
             dropdown.SelectItemByIndex(Convert.ToInt32(selectedEnum));
 
             var label = Tools.GetLabelOrDefault(name, Label);
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: label), minWidth: Control.LabelMinWidth),
                 new Control(dropdown, fillFactor: 1f),
             };
         }
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(Enum)
         };

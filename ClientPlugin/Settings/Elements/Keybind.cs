@@ -1,13 +1,13 @@
-﻿using Sandbox.Game.Gui;
-using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using Sandbox.Game.Gui;
+using Sandbox.Graphics.GUI;
+using VRage;
 using VRage.Game;
 using VRage.Input;
 using VRage.Utils;
-using VRage;
 using VRageMath;
 
 namespace ClientPlugin.Settings.Elements
@@ -29,7 +29,7 @@ namespace ClientPlugin.Settings.Elements
         public List<Control> GetControls(string name, Func<object> propertyGetter, Action<object> propertySetter)
         {
             PropertyGetter = () => (Binding)propertyGetter();
-            PropertySetter = (Binding b) => propertySetter(b);
+            PropertySetter = b => propertySetter(b);
 
             var binding = PropertyGetter();
 
@@ -39,19 +39,19 @@ namespace ClientPlugin.Settings.Elements
             var alt = new MyGuiControlCheckbox(isChecked: binding.Alt, toolTip: "Alt");
             var shift = new MyGuiControlCheckbox(isChecked: binding.Shift, toolTip: "Shift");
             
-            ctrl.IsCheckedChanged += (cb) => {
+            ctrl.IsCheckedChanged += cb => {
                 var b = PropertyGetter();
                 b.Ctrl = cb.IsChecked;
                 PropertySetter(b);
             };
 
-            alt.IsCheckedChanged += (cb) => {
+            alt.IsCheckedChanged += cb => {
                 var b = PropertyGetter();
                 b.Alt = cb.IsChecked;
                 PropertySetter(b);
             };
 
-            shift.IsCheckedChanged += (cb) => {
+            shift.IsCheckedChanged += cb => {
                 var b = PropertyGetter();
                 b.Shift = cb.IsChecked;
                 PropertySetter(b);
@@ -78,7 +78,7 @@ namespace ClientPlugin.Settings.Elements
                 UserData = new ControlButtonData(control, MyGuiInputDeviceEnum.Keyboard),
             };
 
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(label, minWidth: Control.LabelMinWidth),
                 new Control(button),
@@ -88,7 +88,7 @@ namespace ClientPlugin.Settings.Elements
             };
         }
 
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(Binding)
         };

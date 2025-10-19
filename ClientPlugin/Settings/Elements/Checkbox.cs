@@ -1,6 +1,6 @@
-using Sandbox.Graphics.GUI;
 using System;
 using System.Collections.Generic;
+using Sandbox.Graphics.GUI;
 
 namespace ClientPlugin.Settings.Elements
 {
@@ -18,17 +18,17 @@ namespace ClientPlugin.Settings.Elements
         public List<Control> GetControls(string name, Func<object> propertyGetter, Action<object> propertySetter)
         {               
             var label = Tools.GetLabelOrDefault(name, Label);
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: label), minWidth: Control.LabelMinWidth),
                 new Control(new MyGuiControlCheckbox(toolTip: Description)
                 {
                     IsChecked = (bool)propertyGetter(),
-                    IsCheckedChanged = (x) => propertySetter(x.IsChecked),
+                    IsCheckedChanged = x => propertySetter(x.IsChecked),
                 }),
             };
         }
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(bool)
         };

@@ -1,5 +1,4 @@
 using System.Windows.Controls;
-using Shared.Plugin;
 
 namespace TorchPlugin
 {
@@ -10,7 +9,8 @@ namespace TorchPlugin
         public ConfigView()
         {
             InitializeComponent();
-            DataContext = Common.Config;
+            DataContext = new ConfigViewModel(); 
         }
+
     }
 }

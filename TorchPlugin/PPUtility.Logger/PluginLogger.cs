@@ -5,6 +5,9 @@ using Shared.Logging;
 
 namespace TorchPlugin
 {
+    /// <summary>
+    /// Logger implementation for plugins.
+    /// </summary>
     public class PluginLogger : LogFormatter, IPluginLogger
     {
         private readonly Logger logger;

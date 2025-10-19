@@ -1,12 +1,11 @@
-﻿using ClientPlugin.Settings.Elements;
-using ClientPlugin.Settings.Layouts;
-using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-
+using ClientPlugin.Settings.Elements;
+using ClientPlugin.Settings.Layouts;
+using Sandbox.Graphics.GUI;
 
 namespace ClientPlugin.Settings
 {
@@ -35,8 +34,8 @@ namespace ClientPlugin.Settings
         private static Delegate getDelegate(MethodInfo methodInfo)
         {
             // Reconstruct the type
-            Type[] methodArgs = methodInfo.GetParameters().Select(p => p.ParameterType).ToArray();
-            Type type = Expression.GetDelegateType(methodArgs.Concat(new[] { methodInfo.ReturnType }).ToArray());
+            var methodArgs = methodInfo.GetParameters().Select(p => p.ParameterType).ToArray();
+            var type = Expression.GetDelegateType(methodArgs.Concat(new[] { methodInfo.ReturnType }).ToArray());
 
             // Create a delegate
             return Delegate.CreateDelegate(type, null, methodInfo);
@@ -46,14 +45,14 @@ namespace ClientPlugin.Settings
         {
             Attributes = ExtractAttributes();
             Name = Config.Current.Title;
-            ActiveLayout = new Layouts.None(()=>Controls);
+            ActiveLayout = new None(()=>Controls);
             Dialog = new SettingsScreen(Name, OnRecreateControls, size: ActiveLayout.SettingsPanelSize);
         }
 
         private List<MyGuiControlBase> OnRecreateControls()
         {
             CreateConfigControls();
-            List<MyGuiControlBase> controls = ActiveLayout.RecreateControls();
+            var controls = ActiveLayout.RecreateControls();
             ActiveLayout.LayoutControls();
             return controls;
         }
@@ -73,7 +72,7 @@ namespace ClientPlugin.Settings
         {
             Controls = new List<List<Control>>();
 
-            foreach (AttributeInfo info in Attributes)
+            foreach (var info in Attributes)
             {
                 Controls.Add(info.ElementType.GetControls(info.Name, info.Getter, info.Setter));
             }
@@ -85,7 +84,7 @@ namespace ClientPlugin.Settings
 
             foreach (var propertyInfo in typeof(Config).GetProperties())
             {
-                string name = propertyInfo.Name;
+                var name = propertyInfo.Name;
                 
                 object getter() => propertyInfo.GetValue(Config.Current);
                 void setter(object value) => propertyInfo.SetValue(Config.Current, value);
@@ -102,7 +101,7 @@ namespace ClientPlugin.Settings
                                 + $"recieved {propertyInfo.PropertyType.FullName}");
                         }
 
-                        var info = new AttributeInfo()
+                        var info = new AttributeInfo
                         {
                             ElementType = element,
                             Name = name,
@@ -116,8 +115,8 @@ namespace ClientPlugin.Settings
 
             foreach (var methodInfo in typeof(Config).GetMethods())
             {
-                string name = methodInfo.Name;
-                Delegate method = getDelegate(methodInfo);
+                var name = methodInfo.Name;
+                var method = getDelegate(methodInfo);
 
                 foreach (var attribute in methodInfo.GetCustomAttributes())
                 {
@@ -131,7 +130,7 @@ namespace ClientPlugin.Settings
                                 + $"recieved {typeof(Delegate).FullName}");
                         }
 
-                        var info = new AttributeInfo()
+                        var info = new AttributeInfo
                         {
                             ElementType = element,
                             Name = name,

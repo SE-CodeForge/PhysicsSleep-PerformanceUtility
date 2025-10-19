@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using Sandbox.ModAPI;
 using VRage.Game.ModAPI;
-using System.Collections.Generic;
 
 namespace Shared.PhysicsSleepManager.Core
 {

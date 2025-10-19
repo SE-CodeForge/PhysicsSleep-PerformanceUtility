@@ -1,8 +1,8 @@
-﻿using Sandbox;
-using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Sandbox;
+using Sandbox.Graphics.GUI;
 using VRage.Utils;
 
 namespace ClientPlugin.Settings.Elements
@@ -41,7 +41,7 @@ namespace ClientPlugin.Settings.Elements
                 switch (Type)
                 {
                     case SliderType.Integer:
-                        int intValue = Convert.ToInt32(element.Value);
+                        var intValue = Convert.ToInt32(element.Value);
                         propertySetter(intValue);
                         valueLabel.Text = intValue.ToString();
                         break;
@@ -55,7 +55,7 @@ namespace ClientPlugin.Settings.Elements
 
             bool SpecifyValue(MyGuiControlSlider element)
             {
-                MyGuiScreenDialogAmount screen = new MyGuiScreenDialogAmount(
+                var screen = new MyGuiScreenDialogAmount(
                     Min,
                     Max,
                     MyCommonTexts.DialogAmount_SetValueCaption,
@@ -64,7 +64,7 @@ namespace ClientPlugin.Settings.Elements
                     backgroundTransition: MySandboxGame.Config.UIBkOpacity,
                     guiTransition: MySandboxGame.Config.UIOpacity);
 
-                screen.OnConfirmed += (value) => element.Value = value;
+                screen.OnConfirmed += value => element.Value = value;
 
                 // Much needed visual change requires reflection due to private types
                 typeof(MyGuiScreenBase)
@@ -96,7 +96,7 @@ namespace ClientPlugin.Settings.Elements
             ValueUpdate(slider);
 
             var label = Tools.GetLabelOrDefault(name, Label);
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: label), minWidth: Control.LabelMinWidth),
                 new Control(slider, fillFactor: 1f, rightMargin: 0.005f),
@@ -104,7 +104,7 @@ namespace ClientPlugin.Settings.Elements
             };
         }
 
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(float),
             typeof(int),

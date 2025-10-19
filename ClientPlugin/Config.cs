@@ -1,13 +1,12 @@
-using ClientPlugin.Settings;
-using ClientPlugin.Settings.Elements;
-using Sandbox.Graphics.GUI;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
+using ClientPlugin.Settings;
+using ClientPlugin.Settings.Elements;
+using Sandbox.Graphics.GUI;
 using VRage.Input;
 using VRageMath;
-
 
 namespace ClientPlugin
 {
@@ -57,7 +56,7 @@ namespace ClientPlugin
             set => SetField(ref integer, value);
         }
 
-        [Slider(-5f, 4.5f, 0.5f, SliderAttribute.SliderType.Float, description: "Float Slider Tooltip")]
+        [Slider(-5f, 4.5f, 0.5f, description: "Float Slider Tooltip")]
         public float Number
         {
             get => number;

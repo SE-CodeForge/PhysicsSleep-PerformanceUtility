@@ -20,7 +20,7 @@ namespace Shared.Config
 
         private void OnPropertyChanged([CallerMemberName] string propName = "")
         {
-            PropertyChangedEventHandler propertyChanged = PropertyChanged;
+            var propertyChanged = PropertyChanged;
             if (propertyChanged == null)
                 return;
 

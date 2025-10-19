@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using HarmonyLib;
 using Shared.Config;
@@ -21,14 +22,14 @@ namespace DedicatedPlugin
         public long Tick { get; private set; }
         private static bool failed;
 
+        public IPluginConfig Config => config?.Data;
+        private PersistentConfig<Config> config;
+        private static readonly string ConfigFileName = $"{Name}.cfg";
+
         public IPluginLogger Log => Logger;
         private static readonly IPluginLogger Logger = new PluginLogger(Name);
 
-        public IPluginConfig Config => config;
-        private Config config;
-        private static readonly string ConfigFileName = $"{Name}.cfg";
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void Init(object gameInstance)
         {
 #if DEBUG
@@ -61,6 +62,15 @@ namespace DedicatedPlugin
             {
                 // TODO: Save state and close resources here, called when the game exists (not guaranteed!)
                 // IMPORTANT: Do NOT call harmony.UnpatchAll() here! It may break other plugins.
+
+                try
+                {
+                    config?.Dispose();
+                }
+                catch
+                {
+                    // ignored
+                }
             }
             catch (Exception ex)
             {

@@ -1,8 +1,8 @@
-﻿using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ClientPlugin.Settings.Elements;
+using Sandbox.Graphics.GUI;
 using VRage.Utils;
 using VRageMath;
 
@@ -20,7 +20,7 @@ namespace ClientPlugin.Settings.Layouts
 
         public override List<MyGuiControlBase> RecreateControls()
         {
-            Parent = new MyGuiControlParent()
+            Parent = new MyGuiControlParent
             {
                 OriginAlign = MyGuiDrawAlignEnum.HORISONTAL_CENTER_AND_VERTICAL_TOP,
                 Position = Vector2.Zero, 

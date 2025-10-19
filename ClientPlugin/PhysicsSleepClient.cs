@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using ClientPlugin.Settings;
 using ClientPlugin.Settings.Layouts;
@@ -28,16 +29,16 @@ namespace ClientPlugin
         private SettingsGenerator settingsGenerator;
         public long Tick { get; private set; }
         private static bool failed;
-        public int FrameCounter = 0;
+        public int FrameCounter;
 
         public IPluginLogger Log => Logger;
         private static readonly IPluginLogger Logger = new PluginLogger(Name);
 
-        public IPluginConfig Config => config;
-        private Shared.Config.Config config;
+        public IPluginConfig Config => config?.Data;
+        private PersistentConfig<Shared.Config.Config> config;
         private static readonly string ConfigFileName = $"{Name}.cfg";
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public void Init(object gameInstance)
         {
 #if DEBUG
@@ -49,7 +50,7 @@ namespace ClientPlugin
             Instance.settingsGenerator = new SettingsGenerator();
 
             Log.Info("Loading");
-            
+
             MyAPIGateway.Utilities.ShowNotification("[physics performance utility] Loading...", 2000, MyFontEnum.Green);;
 
             var configPath = Path.Combine(MyFileSystem.UserDataPath, ConfigFileName);
@@ -63,7 +64,7 @@ namespace ClientPlugin
                 failed = true;
                 return;
             }
-            
+
             MyAPIGateway.Utilities.ShowNotification("[physics performance utility] Initialized", 2000, MyFontEnum.Green);
 
             Log.Debug("Successfully loaded");
@@ -75,6 +76,14 @@ namespace ClientPlugin
             {
                 // TODO: Save state and close resources here, called when the game exists (not guaranteed!)
                 // IMPORTANT: Do NOT call harmony.UnpatchAll() here! It may break other plugins.
+                try
+                {
+                    config?.Dispose();
+                }
+                catch
+                {
+                    // ignored
+                }
             }
             catch (Exception ex)
             {
@@ -89,9 +98,12 @@ namespace ClientPlugin
             if (MyAPIGateway.Session?.Player?.Character == null) return;
             FrameCounter++;
             if (FrameCounter % 120 != 0) return; // Update every 120 frames (~2 seconds at 60 FPS)
-            
+
             var entities = new List<IMyEntity>();
             MyAPIGateway.Entities.GetEntities(new HashSet<IMyEntity>(entities), e => e is IMyCubeGrid);
+
+            // Cast the persistent config data to the concrete Config type once
+            var cfg = config?.Data as Shared.Config.Config;
 
             foreach (var entity in entities)
             {
@@ -99,15 +111,14 @@ namespace ClientPlugin
                 if (grid?.Physics == null || grid.IsStatic) continue;
                 if (GridHelper.IsPlayerControlled(grid, MyAPIGateway.Session.Player.Character)) continue;
 
-                if (GridHelper.IsIdle(grid, config))
+                if (GridHelper.IsIdle(grid, cfg))
                 {
                     grid.Physics.Enabled = false;
-                    if(config.EnableNotifications)
-                        MyAPIGateway.Utilities.ShowNotification($"[physics performance utility] {grid.DisplayName} put to sleep", 2000, MyFontEnum.White);
+                    if (cfg?.EnableNotifications == true)
+                        MyAPIGateway.Utilities.ShowNotification($"[physics performance utility] {grid.DisplayName} put to sleep");
                 }
-               
             }
-            
+
             if (failed)
                 return;
 

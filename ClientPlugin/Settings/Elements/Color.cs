@@ -1,6 +1,6 @@
-﻿using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Sandbox.Graphics.GUI;
 using VRage.Game;
 using VRageMath;
 
@@ -67,7 +67,7 @@ namespace ClientPlugin.Settings.Elements
             textBox.SetToolTip(Description);
 
             var label = Tools.GetLabelOrDefault(name, Label);
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: label), minWidth: Control.LabelMinWidth),
                 new Control(sample, offset: new Vector2(0f, 0.005f)),
@@ -78,7 +78,7 @@ namespace ClientPlugin.Settings.Elements
             Color PropertyGetter() => (Color)propertyGetter();
         }
 
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(Color)
         };

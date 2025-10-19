@@ -1,6 +1,6 @@
-﻿using Sandbox.Graphics.GUI;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Sandbox.Graphics.GUI;
 
 namespace ClientPlugin.Settings.Elements
 {
@@ -22,14 +22,14 @@ namespace ClientPlugin.Settings.Elements
             textBox.SetToolTip(Description);
 
             var label = Tools.GetLabelOrDefault(name, Label);
-            return new List<Control>()
+            return new List<Control>
             {
                 new Control(new MyGuiControlLabel(text: label), minWidth: Control.LabelMinWidth),
                 new Control(textBox, fillFactor: 1f),
             };
         }
 
-        public List<Type> SupportedTypes { get; } = new List<Type>()
+        public List<Type> SupportedTypes { get; } = new List<Type>
         {
             typeof(string)
         };

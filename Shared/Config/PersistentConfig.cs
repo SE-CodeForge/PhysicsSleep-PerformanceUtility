@@ -1,8 +1,8 @@
 using System;
 using System.ComponentModel;
-using System.Xml.Serialization;
 using System.IO;
 using System.Threading;
+using System.Xml.Serialization;
 using Shared.Logging;
 
 namespace Shared.Config
@@ -11,11 +11,13 @@ namespace Shared.Config
     // Simple class that manages saving <see cref="P:Torch.Persistent`1.Data" /> to disk using XML serialization.
     // Can automatically save on changes by implementing <see cref="T:System.ComponentModel.INotifyPropertyChanged" /> in the data class.
     /// <typeparam name="T">Data class type</typeparam>
-    public class PersistentConfig<T> : IDisposable where T : class, INotifyPropertyChanged, new()
+    public class PersistentConfig<T> : IDisposable where T : class, INotifyPropertyChanged, IPluginConfig, new()
     {
         private T data;
         private Timer saveConfigTimer;
         private const int SaveDelay = 500;
+        private readonly object saveLock = new object();
+        private bool disposed;
 
         private string Path { get; }
 
@@ -27,30 +29,33 @@ namespace Shared.Config
                 if (data != null)
                     data.PropertyChanged -= OnPropertyChanged;
 
-                data = value;
-                data.PropertyChanged += OnPropertyChanged;
+                data = value ?? new T();
+
+                if (data != null)
+                    data.PropertyChanged += OnPropertyChanged;
             }
         }
 
-        ~PersistentConfig() => Dispose();
+        // Finalizer calls Dispose(false) only
+        ~PersistentConfig() => Dispose(false);
 
         private PersistentConfig(string path, T data = null)
         {
             Path = path;
-            Data = data;
+            Data = data ?? new T();
         }
 
         private void SaveLater()
         {
             if (saveConfigTimer == null)
-                saveConfigTimer = new Timer(x => Save());
+                saveConfigTimer = new Timer(_ => Save(), null, Timeout.Infinite, Timeout.Infinite);
 
-            saveConfigTimer.Change(SaveDelay, -1);
+            saveConfigTimer.Change(SaveDelay, Timeout.Infinite);
         }
 
         private void OnPropertyChanged(object sender, PropertyChangedEventArgs e) => SaveLater();
 
-        public static Config Load(IPluginLogger log, string path)
+        public static PersistentConfig<T> Load(IPluginLogger log, string path)
         {
             try
             {
@@ -71,7 +76,7 @@ namespace Shared.Config
                     log.Info("Moving corrupted configuration file: {0} => {1}", path, corruptedPath);
                     File.Move(path, corruptedPath);
                 }
-                catch (Exception)
+                catch
                 {
                     // Ignored
                 }
@@ -88,27 +93,53 @@ namespace Shared.Config
             if (path == null)
                 path = Path;
 
-            // NOTE: There is a minimal chance of inconsistency here if the config data
-            // is changed concurrently, but it is negligible in practice. Also, it would be
-            // corrected by the next scheduled save operation after SaveDelay milliseconds.
-            using (var text = File.CreateText(path))
-                new XmlSerializer(typeof(T)).Serialize(text, Data);
+            lock (saveLock)
+            {
+                try
+                {
+                    using (var text = File.CreateText(path))
+                        new XmlSerializer(typeof(T)).Serialize(text, Data);
+                }
+                catch
+                {
+                    // Ignore save errors to avoid throwing from timer callbacks
+                }
+            }
         }
 
+        // Public Dispose follows the dispose pattern
         public void Dispose()
         {
-            try
-            {
-                if (Data is INotifyPropertyChanged d)
-                    d.PropertyChanged -= OnPropertyChanged;
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
 
-                saveConfigTimer?.Dispose();
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposed)
+                return;
+
+            disposed = true;
+
+            if (disposing)
+            {
+                // dispose managed resources and persist
+                if (Data != null)
+                    Data.PropertyChanged -= OnPropertyChanged;
+
+                try
+                {
+                    saveConfigTimer?.Dispose();
+                }
+                catch
+                {
+                    // ignored
+                }
+
                 Save();
             }
-            catch
-            {
-                // Ignored
-            }
+
+            // NOTE: do not touch managed objects when disposing == false (finalizer)
         }
     }
 }
